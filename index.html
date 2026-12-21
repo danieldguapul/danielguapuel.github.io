@@ -671,7 +671,7 @@
   <div class="contenedor" id="vista-generador">
     <h1><span class="emoji-titulo">🎄</span> Amigo Secreto</h1>
     <div class="ornamento">✦ &nbsp;·&nbsp; ✦</div>
-    <p>Escribe los nombres de la familia (uno por línea). Se generará un enlace secreto para cada uno, sin que nadie vea el resultado.</p>
+    <p>Escribe los nombres de todos (uno por línea). Se generará un enlace secreto para cada uno sin que nadie vea el resultado.</p>
 
     <div class="panel-doble">
     <div class="col-form">
@@ -712,7 +712,7 @@
     <div class="sorteando oculto" id="sorteando">
       <div class="regalo-girando">🎁</div>
       <div class="ticker" id="ticker"></div>
-      <p>Mezclando nombres… 🤫</p>
+      <p>Mezclando nombres… </p>
     </div>
 
     <div class="lista-enlaces" id="resultado-enlaces"></div>
@@ -744,7 +744,7 @@
   <script>
     // ==== LOGICA ====
 
-    const TEXTO_EXPLICACION = "Cómo funciona el sorteo: primero mezclamos los nombres al azar con Fisher–Yates usando crypto.getRandomValues (azar criptográfico, sin sesgo). Ese orden mezclado es el secreto: cada persona le regala a quien queda después en ese orden (y la última, a la primera). O sea, no es 'el primero de tu lista le regala al segundo': el orden cambia en cada sorteo y nadie se saca a sí mismo. El resultado queda guardado dentro de cada enlace y no se ve desde aquí.";
+    const TEXTO_EXPLICACION = "Cómo funciona el sorteo: primero mezclamos los nombres al azar usando azar criptográfico sin sesgo. Ese orden sale mezclado, cada persona le regala a quien queda después en ese orden y la última, a la primera, es decir el orden cambia en cada sorteo y nadie se saca a sí mismo. El resultado queda guardado dentro de cada enlace y no se ve desde aquí.";
 
     // Codifica un objeto a Base64 "seguro para URL" (soporta tildes y ñ)
     function codificar(objeto) {
