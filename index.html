@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#c0392b">
+  <title>Amigo Secreto</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(160deg, #a93226 0%, #c0392b 35%, #1e6b3a 100%);
+      background-attachment: fixed;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* ---------- Nieve ---------- */
+    .copo {
+      position: fixed;
+      top: -30px;
+      color: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      animation: caer linear infinite;
+    }
+
+    @keyframes caer {
+      to { transform: translateY(110vh) translateX(40px) rotate(360deg); }
+    }
+
+    /* ---------- Tarjeta principal ---------- */
+    .contenedor {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      background-color: white;
+      padding: 44px 30px 30px;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      width: 100%;
+      max-width: 480px;
+      animation: entrar 0.6s ease both;
+    }
+
+    .contenedor::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: repeating-linear-gradient(
+        45deg,
+        #c0392b 0 12px, #ffffff 12px 24px,
+        #27ae60 24px 36px, #ffffff 36px 48px
+      );
+    }
+
+    @keyframes entrar {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    h1 { color: #c0392b; margin-top: 0; }
+
+    .emoji-titulo {
+      display: inline-block;
+      animation: balanceo 2.4s ease-in-out infinite;
+      transform-origin: 50% 90%;
+    }
+
+    @keyframes balanceo {
+      0%, 100% { transform: rotate(-8deg); }
+      50%      { transform: rotate(8deg); }
+    }
+
+    p { line-height: 1.5; color: #555; }
+
+    label {
+      display: block;
+      text-align: left;
+      font-size: 14px;
+      font-weight: bold;
+      color: #555;
+      margin-top: 16px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      margin-top: 6px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea { height: 130px; resize: vertical; }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: #27ae60;
+      box-shadow: 0 0 0 4px rgba(39, 174, 96, 0.15);
+    }
+
+    button {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: white;
+      border: none;
+      padding: 13px 18px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 14px;
+      box-shadow: 0 4px 12px rgba(39, 174, 96, 0.35);
+      transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+    }
+
+    button:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+    .btn-secundario {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      box-shadow: 0 4px 12px rgba(192, 57, 43, 0.35);
+    }
+
+    .acciones { display: flex; gap: 6px; }
+
+    .btn-chico {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 14px;
+      box-shadow: none;
+    }
+
+    .btn-copiar { background: #2980b9; }
+    .btn-copiar.copiado { background: #27ae60; }
+    .btn-whatsapp { background: #25d366; }
+
+    /* ---------- Animación sorteo ---------- */
+    .sorteando {
+      margin: 26px 0 6px;
+      padding: 22px 16px;
+      border-radius: 14px;
+      background: #fff8e1;
+      border: 2px dashed #f1c40f;
+    }
+
+    .regalo-girando {
+      font-size: 54px;
+      display: inline-block;
+      animation: girar 0.9s ease-in-out infinite;
+    }
+
+    @keyframes girar {
+      0%   { transform: rotate(-12deg) scale(1); }
+      50%  { transform: rotate(12deg) scale(1.2); }
+      100% { transform: rotate(-12deg) scale(1); }
+    }
+
+    .ticker {
+      font-size: 26px;
+      font-weight: bold;
+      color: #c0392b;
+      min-height: 38px;
+      margin-top: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .sorteando p { margin: 6px 0 0; font-size: 14px; }
+
+    /* ---------- Lista de enlaces ---------- */
+    .lista-enlaces { margin-top: 20px; text-align: left; }
+
+    .fila-enlace {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background-color: #f9f9f9;
+      border: 1px solid #e5e5e5;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      animation: deslizar 0.45s ease both;
+      animation-delay: calc(var(--i) * 90ms);
+    }
+
+    @keyframes deslizar {
+      from { opacity: 0; transform: translateX(-18px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .nombre-persona {
+      font-weight: bold;
+      color: #333;
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Tarjeta secreta ---------- */
+    .tarjeta-secreta {
+      background-color: #eef5ee;
+      border: 2px dashed #27ae60;
+      border-radius: 14px;
+      padding: 30px 20px;
+      margin: 20px 0;
+      font-size: 28px;
+      font-weight: bold;
+      color: #1e8449;
+      min-height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-wrap: anywhere;
+    }
+
+    .tarjeta-secreta.abriendo {
+      font-size: 56px;
+      animation: sacudir 0.9s ease-in-out;
+    }
+
+    .tarjeta-secreta.pop {
+      animation: pop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
+    }
+
+    @keyframes sacudir {
+      0%, 100% { transform: rotate(0); }
+      15% { transform: rotate(-12deg) scale(1.1); }
+      30% { transform: rotate(12deg) scale(1.15); }
+      45% { transform: rotate(-10deg) scale(1.2); }
+      60% { transform: rotate(10deg) scale(1.25); }
+      80% { transform: rotate(-4deg) scale(1.3); }
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.3); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .mensaje-extra {
+      background-color: #fff8e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #7a5c00;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .oculto { display: none !important; }
+
+    .aviso {
+      background-color: #fdecea;
+      color: #922b21;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 14px;
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .nota { font-size: 13px; color: #777; margin-top: 15px; }
+
+    #confeti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid #f1c40f;
+      outline-offset: 2px;
+    }
+
+    /* ---------- Estructura de columnas (en celular van apiladas) ---------- */
+    .panel-doble { display: block; }
+    .vacio { display: none; }
+
+    /* ---------- Layout de escritorio ---------- */
+    @media (min-width: 900px) {
+      body { padding: 40px; }
+
+      #vista-generador {
+        max-width: 980px;
+        padding: 52px 48px 44px;
+      }
+
+      #vista-generador h1 { font-size: 38px; margin-bottom: 8px; }
+
+      #vista-generador > p {
+        max-width: 620px;
+        margin: 0 auto 8px;
+        font-size: 17px;
+      }
+
+      .panel-doble {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: start;
+        margin-top: 10px;
+      }
+
+      .col-form textarea { height: 220px; }
+
+      .col-resultado {
+        min-height: 100%;
+        padding-top: 16px;
+      }
+
+      .vacio {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 300px;
+        margin-top: 12px;
+        border: 2px dashed #d5d5d5;
+        border-radius: 16px;
+        color: #999;
+        font-size: 16px;
+        line-height: 1.4;
+        padding: 20px;
+      }
+
+      .vacio span { font-size: 54px; opacity: 0.7; }
+
+      .sorteando { margin-top: 12px; padding: 40px 16px; }
+
+      .lista-enlaces {
+        margin-top: 0;
+        max-height: 62vh;
+        overflow-y: auto;
+        padding-right: 6px;
+      }
+
+      #vista-familiar {
+        max-width: 560px;
+        padding: 52px 44px 40px;
+      }
+
+      #vista-familiar h1 { font-size: 36px; }
+      .tarjeta-secreta { font-size: 34px; min-height: 120px; }
+    }
+
+    @media (min-width: 1400px) {
+      #vista-generador { max-width: 1080px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confeti"></canvas>
+
+  <!-- VISTA 1: GENERADOR (para el organizador) -->
+  <div class="contenedor" id="vista-generador">
+    <h1><span class="emoji-titulo">🎄</span> Amigo Secreto</h1>
+    <p>Escribe los nombres de la familia (uno por línea). Se generará un enlace secreto para cada uno, sin que nadie vea el resultado.</p>
+
+    <div class="panel-doble">
+    <div class="col-form">
+
+    <label for="input-nombres">Participantes</label>
+    <textarea id="input-nombres" placeholder="Ana&#10;Carlos&#10;María&#10;Luis&#10;Sofía"></textarea>
+
+    <label for="input-mensaje">Mensaje para todos (opcional)</label>
+    <input type="text" id="input-mensaje" maxlength="120" placeholder="Ej: Presupuesto $15 · Intercambio el 24 a las 8pm">
+
+    <!-- Solo aparece si la página se abre en local (localhost o archivo) -->
+    <div id="grupo-url" class="oculto">
+      <label for="input-url">Dirección pública de la página</label>
+      <input type="text" id="input-url" placeholder="https://tu-usuario.github.io/amigo-secreto/">
+      <div class="aviso">
+        ⚠️ Estás abriendo la página desde tu computadora, así que los enlaces no abrirían en otros celulares. Pega arriba la dirección pública (la de GitHub Pages) y los enlaces se generarán con esa dirección. O mejor, abre directamente la página publicada.
+      </div>
+    </div>
+
+    <button id="btn-generar" onclick="generarSorteo()">🎲 Generar enlaces privados</button>
+
+    </div>
+    <div class="col-resultado">
+
+    <div class="vacio" id="vacio">
+      <span>🎁</span>
+      Aquí aparecerán los enlaces secretos de cada persona
+    </div>
+
+    <div class="sorteando oculto" id="sorteando">
+      <div class="regalo-girando">🎁</div>
+      <div class="ticker" id="ticker"></div>
+      <p>Mezclando nombres… 🤫</p>
+    </div>
+
+    <div class="lista-enlaces" id="resultado-enlaces"></div>
+
+    </div>
+    </div>
+  </div>
+
+  <!-- VISTA 2: TARJETA DEL FAMILIAR -->
+  <div class="contenedor oculto" id="vista-familiar">
+    <h1>🎁 ¡Hola, <span id="saludo-nombre"></span>!</h1>
+    <p>Tu enlace secreto está listo. Presiona el botón cuando estés seguro de que nadie más mira tu pantalla.</p>
+
+    <div class="tarjeta-secreta" id="caja-secreta">🔒 Nombre oculto</div>
+
+    <div class="mensaje-extra oculto" id="mensaje-extra"></div>
+
+    <button id="btn-revelar" onclick="revelar()">Mostrar mi amigo secreto</button>
+    <button id="btn-esconder" class="btn-secundario oculto" onclick="esconder()">Volver a ocultar</button>
+  </div>
+
+  <script>
+    // ==== LOGICA ====
+
+    // Codifica un objeto a Base64 "seguro para URL" (soporta tildes y ñ)
+    function codificar(objeto) {
+      const bytes = new TextEncoder().encode(JSON.stringify(objeto));
+      let binario = "";
+      bytes.forEach(b => { binario += String.fromCharCode(b); });
+      return btoa(binario)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+    }
+
+    function decodificar(texto) {
+      let b64 = texto.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const binario = atob(b64);
+      const bytes = Uint8Array.from(binario, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    // Número aleatorio entero en [0, max) sin sesgo, usando crypto
+    function aleatorio(max) {
+      const arr = new Uint32Array(1);
+      const limite = Math.floor(0x100000000 / max) * max;
+      let x;
+      do {
+        crypto.getRandomValues(arr);
+        x = arr[0];
+      } while (x >= limite);
+      return x % max;
+    }
+
+    // Mezclar un arreglo (Fisher-Yates)
+    function mezclar(lista) {
+      const copia = [...lista];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = aleatorio(i + 1);
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    // Sorteo en círculo: se mezcla el orden y cada persona le regala a la siguiente.
+    // Así nadie se toca a sí mismo, siempre funciona a la primera y no hay bucles.
+    function crearParejas(nombres) {
+      const orden = mezclar(nombres);
+      return orden.map((persona, i) => ({
+        de: persona,
+        para: orden[(i + 1) % orden.length]
+      }));
+    }
+
+    // ==== FIN LOGICA ====
+
+    const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const esperar = ms => new Promise(r => setTimeout(r, reducirMovimiento ? 0 : ms));
+
+    // ---------- Nieve ----------
+    function crearNieve() {
+      if (reducirMovimiento) return;
+      for (let i = 0; i < 28; i++) {
+        const copo = document.createElement("div");
+        copo.className = "copo";
+        copo.textContent = "❄";
+        copo.style.left = Math.random() * 100 + "vw";
+        copo.style.fontSize = 10 + Math.random() * 16 + "px";
+        copo.style.opacity = 0.35 + Math.random() * 0.55;
+        copo.style.animationDuration = 8 + Math.random() * 10 + "s";
+        copo.style.animationDelay = -Math.random() * 14 + "s";
+        document.body.appendChild(copo);
+      }
+    }
+
+    // ---------- Confeti ----------
+    function confeti() {
+      if (reducirMovimiento) return;
+      const lienzo = document.getElementById("confeti");
+      const ctx = lienzo.getContext("2d");
+      lienzo.width = window.innerWidth;
+      lienzo.height = window.innerHeight;
+
+      const colores = ["#c0392b", "#27ae60", "#f1c40f", "#ecf0f1", "#e67e22"];
+      const piezas = Array.from({ length: 120 }, () => ({
+        x: lienzo.width / 2,
+        y: lienzo.height * 0.45,
+        vx: (Math.random() - 0.5) * 15,
+        vy: Math.random() * -15 - 4,
+        s: 5 + Math.random() * 6,
+        r: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.4,
+        c: colores[Math.floor(Math.random() * colores.length)]
+      }));
+
+      let cuadros = 0;
+      (function paso() {
+        ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+        piezas.forEach(p => {
+          p.vy += 0.35;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.r += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.r);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+          ctx.restore();
+        });
+        cuadros++;
+        if (cuadros < 130) requestAnimationFrame(paso);
+        else ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+      })();
+    }
+
+    // ---------- Detección de entorno local ----------
+    function esEntornoLocal() {
+      const h = window.location.hostname;
+      return window.location.protocol === "file:" ||
+        h === "localhost" || h === "127.0.0.1" || h === "[::1]" ||
+        /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
+    }
+
+    // Devuelve la dirección base para los enlaces, o null si la que escribieron no es válida
+    function obtenerUrlBase() {
+      const escrita = document.getElementById("input-url").value.trim();
+      if (esEntornoLocal() && escrita) {
+        try {
+          const u = new URL(escrita);
+          if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+          return u.origin + u.pathname;
+        } catch (e) {
+          return null;
+        }
+      }
+      return window.location.href.split("#")[0].split("?")[0];
+    }
+
+    // ---------- Sorteo ----------
+    async function generarSorteo() {
+      const nombres = document.getElementById("input-nombres").value
+        .split("\n")
+        .map(n => n.trim())
+        .filter(n => n.length > 0);
+      const mensaje = document.getElementById("input-mensaje").value.trim();
+
+      if (nombres.length < 3) {
+        alert("Escribe al menos 3 nombres (uno por línea). Con 2 personas no hay secreto posible 😅");
+        return;
+      }
+
+      const unicos = new Set(nombres.map(n => n.toLowerCase()));
+      if (unicos.size !== nombres.length) {
+        alert("Hay nombres repetidos. Diferéncialos (por ejemplo: 'Carlos P.' y 'Carlos M.').");
+        return;
+      }
+
+      const urlBase = obtenerUrlBase();
+      if (urlBase === null) {
+        alert("La dirección pública no es válida. Debe empezar con https:// (por ejemplo https://tu-usuario.github.io/amigo-secreto/).");
+        return;
+      }
+
+      if (esEntornoLocal() && !document.getElementById("input-url").value.trim()) {
+        const seguir = confirm("Estás en tu computadora y no pusiste la dirección pública: los enlaces solo abrirían aquí. ¿Generar de todos modos (para probar)?");
+        if (!seguir) return;
+      }
+
+      const parejas = crearParejas(nombres);
+      const boton = document.getElementById("btn-generar");
+      const contenedor = document.getElementById("resultado-enlaces");
+      const panel = document.getElementById("sorteando");
+      const ticker = document.getElementById("ticker");
+
+      boton.disabled = true;
+      contenedor.innerHTML = "";
+      document.getElementById("vacio").classList.add("oculto");
+      panel.classList.remove("oculto");
+
+      // Animación: nombres que pasan rápido como en una ruleta
+      if (!reducirMovimiento) {
+        const fin = Date.now() + 2000;
+        while (Date.now() < fin) {
+          ticker.textContent = nombres[aleatorio(nombres.length)];
+          await esperar(85);
+        }
+      }
+      ticker.textContent = "¡Listo! 🎉";
+      await esperar(450);
+
+      panel.classList.add("oculto");
+      boton.disabled = false;
+      boton.textContent = "🔄 Volver a sortear";
+
+      contenedor.innerHTML = "<p><strong>Envía cada enlace a su dueño (sin abrirlo):</strong></p>";
+
+      parejas
+        .sort((a, b) => nombres.indexOf(a.de) - nombres.indexOf(b.de))
+        .forEach((item, indice) => {
+          const carga = { d: item.de, p: item.para };
+          if (mensaje) carga.m = mensaje;
+          const enlace = `${urlBase}#s=${codificar(carga)}`;
+
+          const fila = document.createElement("div");
+          fila.className = "fila-enlace";
+          fila.style.setProperty("--i", indice);
+
+          const nombreSpan = document.createElement("span");
+          nombreSpan.className = "nombre-persona";
+          nombreSpan.textContent = item.de;
+
+          const acciones = document.createElement("div");
+          acciones.className = "acciones";
+
+          const btnCopiar = document.createElement("button");
+          btnCopiar.className = "btn-chico btn-copiar";
+          btnCopiar.textContent = "Copiar";
+          btnCopiar.onclick = () => copiarTexto(enlace, btnCopiar);
+
+          const btnWa = document.createElement("button");
+          btnWa.className = "btn-chico btn-whatsapp";
+          btnWa.textContent = "WhatsApp";
+          btnWa.onclick = () => {
+            const texto = `🎁 Hola ${item.de}, este es tu enlace secreto del Amigo Secreto. Ábrelo cuando estés solo/a: ${enlace}`;
+            window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
+          };
+
+          acciones.appendChild(btnCopiar);
+          acciones.appendChild(btnWa);
+          fila.appendChild(nombreSpan);
+          fila.appendChild(acciones);
+          contenedor.appendChild(fila);
+        });
+
+      const nota = document.createElement("p");
+      nota.className = "nota";
+      nota.textContent = "Si vuelves a sortear se crea un sorteo nuevo: los enlaces anteriores dejan de ser válidos entre sí. Usa solo un juego de enlaces.";
+      contenedor.appendChild(nota);
+
+      confeti();
+    }
+
+    function copiarTexto(texto, boton) {
+      const marcarCopiado = () => {
+        boton.textContent = "¡Copiado!";
+        boton.classList.add("copiado");
+        setTimeout(() => {
+          boton.textContent = "Copiar";
+          boton.classList.remove("copiado");
+        }, 2000);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).then(marcarCopiado, () => copiarRespaldo(texto, marcarCopiado));
+      } else {
+        copiarRespaldo(texto, marcarCopiado);
+      }
+    }
+
+    // Respaldo para navegadores sin Clipboard API
+    function copiarRespaldo(texto, alTerminar) {
+      const temp = document.createElement("textarea");
+      temp.value = texto;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand("copy"); alTerminar(); }
+      catch (e) { prompt("Copia el enlace manualmente:", texto); }
+      document.body.removeChild(temp);
+    }
+
+    // ---------- Vista del familiar ----------
+    let amigoSecretoActual = "";
+
+    function revisarEnlace() {
+      const hash = window.location.hash;
+
+      if (hash && hash.startsWith("#s=")) {
+        try {
+          const datos = decodificar(hash.substring(3));
+          if (!datos.d || !datos.p) throw new Error("datos incompletos");
+
+          amigoSecretoActual = datos.p;
+          document.getElementById("saludo-nombre").textContent = datos.d;
+
+          if (datos.m) {
+            const extra = document.getElementById("mensaje-extra");
+            extra.textContent = "📌 " + datos.m;
+            extra.classList.remove("oculto");
+          }
+
+          document.getElementById("vista-generador").classList.add("oculto");
+          document.getElementById("vista-familiar").classList.remove("oculto");
+        } catch (error) {
+          alert("El enlace no es válido o está incompleto. Pídele a quien organiza que te lo envíe otra vez.");
+        }
+        return;
+      }
+
+      if (esEntornoLocal()) {
+        document.getElementById("grupo-url").classList.remove("oculto");
+      }
+    }
+
+    async function revelar() {
+      const caja = document.getElementById("caja-secreta");
+      const btnRevelar = document.getElementById("btn-revelar");
+
+      btnRevelar.disabled = true;
+      caja.classList.remove("pop");
+      caja.classList.add("abriendo");
+      caja.textContent = "🎁";
+
+      await esperar(900);
+
+      caja.classList.remove("abriendo");
+      caja.textContent = amigoSecretoActual;
+      void caja.offsetWidth; // reinicia la animación
+      caja.classList.add("pop");
+      confeti();
+
+      btnRevelar.classList.add("oculto");
+      btnRevelar.disabled = false;
+      document.getElementById("btn-esconder").classList.remove("oculto");
+    }
+
+    function esconder() {
+      const caja = document.getElementById("caja-secreta");
+      caja.classList.remove("pop", "abriendo");
+      caja.textContent = "🔒 Nombre oculto";
+      document.getElementById("btn-esconder").classList.add("oculto");
+      document.getElementById("btn-revelar").classList.remove("oculto");
+    }
+
+    crearNieve();
+    revisarEnlace();
+  </script>
+
+</body>
+</html>
