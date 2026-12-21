@@ -181,6 +181,20 @@
 
     .requerido { color: var(--vino); font-size: .9em; }
 
+    /* Presupuesto y día en la misma fila */
+    .campos-compactos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 14px;
+    }
+
+    .campos-compactos .campo { min-width: 0; }
+    .campos-compactos input[type="text"] { padding: 12px 12px; }
+
+    @media (max-width: 420px) {
+      .campos-compactos { grid-template-columns: 1fr; gap: 0; }
+    }
+
     textarea, input[type="text"] {
       width: 100%;
       padding: 12px 14px;
@@ -414,6 +428,90 @@
       font-weight: 600;
       line-height: 1.5;
       margin-bottom: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px 10px;
+    }
+
+    .dato {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sticker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(250,246,236,.92);
+      border: 1px solid rgba(201,162,39,.4);
+      box-shadow: 0 2px 5px rgba(29,59,42,.12);
+    }
+
+    .sticker svg {
+      display: block;
+      width: 24px;
+      height: 24px;
+    }
+
+    .separador-dato {
+      color: rgba(201,162,39,.8);
+      font-weight: 700;
+    }
+
+    /* Explicación oculta del sorteo en la tarjeta del familiar */
+    .enlace-explicacion {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: auto;
+      margin: 14px auto 0;
+      padding: 4px 2px;
+      background: none;
+      border: none;
+      box-shadow: none;
+      color: var(--oro);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: none;
+    }
+
+    .enlace-explicacion:hover,
+    .enlace-explicacion:active {
+      transform: none;
+      filter: none;
+      box-shadow: none;
+      color: #f0d68a;
+      text-decoration: underline;
+    }
+
+    .flecha-explicacion {
+      display: inline-block;
+      font-size: 11px;
+      transition: transform .2s;
+    }
+
+    .enlace-explicacion[aria-expanded="true"] .flecha-explicacion { transform: rotate(180deg); }
+
+    .explicacion-sorteo {
+      margin: 10px auto 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(201,162,39,.3);
+      background: rgba(227,200,116,.12);
+      color: #6b5a1f;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: left;
     }
 
     .oculto { display: none !important; }
@@ -581,11 +679,16 @@
     <label for="input-nombres">Participantes</label>
     <textarea id="input-nombres" placeholder="Ana&#10;Carlos&#10;María&#10;Luis&#10;Sofía"></textarea>
 
-    <label for="input-presupuesto">Presupuesto <span class="requerido">*</span></label>
-    <input type="text" id="input-presupuesto" required maxlength="60" placeholder="Ej: $15 · Hasta 20 €">
-
-    <label for="input-fecha">Fecha del intercambio <span class="requerido">*</span></label>
-    <input type="text" id="input-fecha" required maxlength="60" placeholder="Ej: 24 dic, 8pm · Viernes 24">
+    <div class="campos-compactos">
+      <div class="campo">
+        <label for="input-presupuesto">Presupuesto en USD <span class="requerido">*</span></label>
+        <input type="text" id="input-presupuesto" inputmode="decimal" required maxlength="10" placeholder="Ej: 25 o 15.50">
+      </div>
+      <div class="campo">
+        <label for="input-fecha">Día de diciembre <span class="requerido">*</span></label>
+        <input type="text" id="input-fecha" inputmode="numeric" required maxlength="2" placeholder="Ej: 24">
+      </div>
+    </div>
 
     <!-- Solo aparece si la página se abre en local (localhost o archivo) -->
     <div id="grupo-url" class="oculto">
@@ -630,10 +733,18 @@
 
     <button id="btn-revelar" onclick="revelar()">Mostrar mi amigo secreto</button>
     <button id="btn-esconder" class="btn-secundario oculto" onclick="esconder()">Volver a ocultar</button>
+
+    <button type="button" id="btn-explicacion" class="enlace-explicacion" aria-expanded="false" aria-controls="explicacion-sorteo" onclick="alternarExplicacion()">
+      <span id="texto-explicacion">¿Cómo se eligió? Ver explicación</span>
+      <span class="flecha-explicacion" aria-hidden="true">▾</span>
+    </button>
+    <div id="explicacion-sorteo" class="explicacion-sorteo oculto"></div>
   </div>
 
   <script>
     // ==== LOGICA ====
+
+    const TEXTO_EXPLICACION = "Cómo funciona el sorteo: primero mezclamos los nombres al azar con Fisher–Yates usando crypto.getRandomValues (azar criptográfico, sin sesgo). Ese orden mezclado es el secreto: cada persona le regala a quien queda después en ese orden (y la última, a la primera). O sea, no es 'el primero de tu lista le regala al segundo': el orden cambia en cada sorteo y nadie se saca a sí mismo. El resultado queda guardado dentro de cada enlace y no se ve desde aquí.";
 
     // Codifica un objeto a Base64 "seguro para URL" (soporta tildes y ñ)
     function codificar(objeto) {
@@ -854,8 +965,8 @@
         .split("\n")
         .map(n => n.trim())
         .filter(n => n.length > 0);
-      const presupuesto = document.getElementById("input-presupuesto").value.trim();
-      const fecha = document.getElementById("input-fecha").value.trim();
+      const presupuestoRaw = document.getElementById("input-presupuesto").value.trim();
+      const diaRaw = document.getElementById("input-fecha").value.trim();
 
       if (nombres.length < 3) {
         alert("Escribe al menos 3 nombres (uno por línea). Con 2 personas no hay secreto posible 😅");
@@ -868,12 +979,27 @@
         return;
       }
 
-      if (!presupuesto || !fecha) {
-        const falta = !presupuesto ? "presupuesto" : "fecha";
-        alert(`Falta ${falta}: el presupuesto y la fecha son obligatorios.`);
-        document.getElementById(!presupuesto ? "input-presupuesto" : "input-fecha").focus();
+      if (!presupuestoRaw || !diaRaw) {
+        const falta = !presupuestoRaw ? "presupuesto" : "día de diciembre";
+        alert(`Falta ${falta}: son obligatorios.`);
+        document.getElementById(!presupuestoRaw ? "input-presupuesto" : "input-fecha").focus();
         return;
       }
+
+      if (!/^(?:0|[1-9]\d*)(?:[.,]\d{1,2})?$/.test(presupuestoRaw)) {
+        alert("Escribe solo el monto en USD (por ejemplo: 25 o 15.50).");
+        document.getElementById("input-presupuesto").focus();
+        return;
+      }
+
+      if (!/^(?:0?[1-9]|[12]\d|3[01])$/.test(diaRaw)) {
+        alert("Escribe solo el día de diciembre, del 1 al 31 (por ejemplo: 24).");
+        document.getElementById("input-fecha").focus();
+        return;
+      }
+
+      const presupuesto = presupuestoRaw.replace(",", ".") + " USD";
+      const fecha = Number(diaRaw) + " dic";
 
       const urlBase = obtenerUrlBase();
       if (urlBase === null) {
@@ -969,7 +1095,7 @@
 
       const nota = document.createElement("p");
       nota.className = "nota";
-      nota.textContent = "El check se marca al copiar o compartir el enlace; puedes desmarcarlo si te equivocas. Si vuelves a sortear se crea un sorteo nuevo: los enlaces anteriores dejan de ser válidos entre sí. Usa solo un juego de enlaces.";
+      nota.textContent = TEXTO_EXPLICACION;
       contenedor.appendChild(nota);
 
       sorteoGenerado = true;
@@ -1015,6 +1141,49 @@
     // ---------- Vista del familiar ----------
     let amigoSecretoActual = "";
 
+    // Pegatinas SVG constantes: el texto del usuario nunca se inyecta como HTML.
+    const STICKER_REGALO =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">' +
+      '<rect x="5" y="13" width="22" height="15" rx="2.5" fill="#faf6ec" stroke="#c9a227" stroke-width="1.8"/>' +
+      '<path d="M14 13v15M18 13v15" stroke="#c9a227" stroke-width="2"/>' +
+      '<rect x="4" y="11" width="24" height="4" rx="1.5" fill="#e3c874" stroke="#c9a227" stroke-width="1.2"/>' +
+      '<ellipse cx="12" cy="7" rx="3.8" ry="2.6" transform="rotate(-25 12 7)" fill="#faf6ec" stroke="#c9a227" stroke-width="1.5"/>' +
+      '<ellipse cx="20" cy="7" rx="3.8" ry="2.6" transform="rotate(25 20 7)" fill="#faf6ec" stroke="#c9a227" stroke-width="1.5"/>' +
+      '<circle cx="16" cy="11" r="1.8" fill="#c9a227"/>' +
+      '</svg>';
+
+    const STICKER_CALENDARIO =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">' +
+      '<rect x="5" y="7" width="22" height="20" rx="3" fill="#faf6ec" stroke="#c9a227" stroke-width="1.8"/>' +
+      '<rect x="5" y="7" width="22" height="5" rx="3" fill="#e3c874" opacity=".7"/>' +
+      '<path d="M5 12h22" stroke="#c9a227" stroke-width="1.4"/>' +
+      '<path d="M10 4v6M22 4v6" stroke="#1d3b2a" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<g fill="#c9a227">' +
+      '<circle cx="11" cy="17" r="1.3"/><circle cx="16" cy="17" r="1.3"/><circle cx="21" cy="17" r="1.3"/>' +
+      '<circle cx="11" cy="22" r="1.3"/><circle cx="21" cy="22" r="1.3"/>' +
+      '</g>' +
+      '<rect x="13.5" y="20.7" width="5" height="4.6" rx="1.4" fill="#1d3b2a"/>' +
+      '</svg>';
+
+    function agregarDato(contenedor, svg, texto) {
+      const dato = document.createElement("span");
+      dato.className = "dato";
+
+      if (svg) {
+        const pegatina = document.createElement("span");
+        pegatina.className = "sticker";
+        pegatina.setAttribute("aria-hidden", "true");
+        pegatina.innerHTML = svg;
+        dato.appendChild(pegatina);
+      }
+
+      const valor = document.createElement("span");
+      valor.className = "texto-dato";
+      valor.textContent = texto;
+      dato.appendChild(valor);
+      contenedor.appendChild(dato);
+    }
+
     function revisarEnlace() {
       const hash = window.location.hash;
 
@@ -1027,13 +1196,22 @@
           document.getElementById("saludo-nombre").textContent = datos.d;
 
           const partes = [];
-          if (datos.a) partes.push("💰 " + datos.a);
-          if (datos.f) partes.push("📅 " + datos.f);
-          if (datos.m) partes.push("📌 " + datos.m); // enlaces generados antes del cambio
+          if (datos.a) partes.push({ svg: STICKER_REGALO, texto: datos.a });
+          if (datos.f) partes.push({ svg: STICKER_CALENDARIO, texto: datos.f });
+          if (datos.m) partes.push({ svg: "", texto: "📌 " + datos.m }); // enlaces generados antes del cambio
 
           if (partes.length) {
             const extra = document.getElementById("mensaje-extra");
-            extra.textContent = partes.join("  ·  ");
+            extra.textContent = "";
+            partes.forEach((parte, i) => {
+              if (i > 0) {
+                const separador = document.createElement("span");
+                separador.className = "separador-dato";
+                separador.textContent = "·";
+                extra.appendChild(separador);
+              }
+              agregarDato(extra, parte.svg, parte.texto);
+            });
             extra.classList.remove("oculto");
           }
 
@@ -1082,6 +1260,63 @@
       document.getElementById("btn-revelar").classList.remove("oculto");
     }
 
+    function alternarExplicacion() {
+      const caja = document.getElementById("explicacion-sorteo");
+      const boton = document.getElementById("btn-explicacion");
+      const textoBoton = document.getElementById("texto-explicacion");
+      const estabaAbierto = !caja.classList.contains("oculto");
+
+      caja.classList.toggle("oculto", estabaAbierto);
+      boton.setAttribute("aria-expanded", String(!estabaAbierto));
+      textoBoton.textContent = estabaAbierto ? "¿Cómo se eligió? Ver explicación" : "Ocultar explicación";
+    }
+
+    // ---------- Campos solo numéricos ----------
+    function teclaNumericaPermitida(evento, permitirDecimal) {
+      if (evento.isComposing || evento.ctrlKey || evento.metaKey || evento.altKey) return true;
+      const teclas = ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter"];
+      if (teclas.includes(evento.key)) return true;
+      if (evento.key.length !== 1) return true;
+      return permitirDecimal ? /[0-9.,]/.test(evento.key) : /[0-9]/.test(evento.key);
+    }
+
+    function filtrarNumeros(evento, permitirDecimal) {
+      const campo = evento.target;
+      let valor = campo.value;
+
+      if (permitirDecimal) {
+        valor = valor.replace(/[^\d.,]/g, "");
+        const separador = valor.match(/[.,]/);
+        if (separador) {
+          const coma = separador[0];
+          valor = valor.replace(/[.,]/g, coma);
+          const partes = valor.split(coma);
+          valor = partes[0] + coma + partes[1].slice(0, 2);
+        }
+      } else {
+        valor = valor.replace(/\D/g, "").slice(0, 2);
+      }
+
+      if (campo.value !== valor) campo.value = valor;
+    }
+
+    function configurarCamposNumericos() {
+      const presupuesto = document.getElementById("input-presupuesto");
+      const dia = document.getElementById("input-fecha");
+
+      presupuesto.addEventListener("keydown", e => {
+        if (!teclaNumericaPermitida(e, true)) e.preventDefault();
+      });
+      dia.addEventListener("keydown", e => {
+        if (!teclaNumericaPermitida(e, false)) e.preventDefault();
+      });
+
+      presupuesto.addEventListener("input", e => filtrarNumeros(e, true));
+      dia.addEventListener("input", e => filtrarNumeros(e, false));
+    }
+
+    document.getElementById("explicacion-sorteo").textContent = TEXTO_EXPLICACION;
+    configurarCamposNumericos();
     crearNieve();
     revisarEnlace();
   </script>
